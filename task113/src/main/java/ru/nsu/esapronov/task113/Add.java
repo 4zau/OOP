@@ -14,6 +14,11 @@ final class Add extends BinaryExpression {
         super(left, right);
     }
 
+    @Override
+    protected BinaryExpression withOperands(Expression left, Expression right) {
+        return new Add(left, right);
+    }
+
     @Override protected char operator() {
         return '+';
     }

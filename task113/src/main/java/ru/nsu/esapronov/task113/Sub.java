@@ -14,6 +14,11 @@ final class Sub extends BinaryExpression {
         super(left, right);
     }
 
+    @Override
+    protected BinaryExpression withOperands(Expression left, Expression right) {
+        return new Sub(left, right);
+    }
+
     @Override protected char operator() {
         return '-';
     }

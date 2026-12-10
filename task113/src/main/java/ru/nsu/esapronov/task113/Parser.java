@@ -2,7 +2,7 @@ package ru.nsu.esapronov.task113;
 
 import static java.util.Objects.requireNonNull;
 
-/** Разбор записи выражения со скобками вокруг каждой операции. */
+/** Разбор выражений с приоритетами операций и необязательными скобками. */
 final class Parser {
     private final String text;
     private int position;
@@ -32,37 +32,43 @@ final class Parser {
         return result;
     }
 
-    /**
-     * Читает одно выражение: число, переменную или операцию в скобках.
-     *
-     * @return распознанное поддерево
-     */
+    /** Читает сумму или разность; операции выполняются слева направо. */
     private Expression expression() {
+        Expression result = term();
+        while (true) {
+            if (take('+')) {
+                result = new Add(result, term());
+            } else if (take('-')) {
+                result = new Sub(result, term());
+            } else {
+                return result;
+            }
+        }
+    }
+
+    /** Читает произведение или частное с более высоким приоритетом. */
+    private Expression term() {
+        Expression result = factor();
+        while (true) {
+            if (take('*')) {
+                result = new Mul(result, factor());
+            } else if (take('/')) {
+                result = new Div(result, factor());
+            } else {
+                return result;
+            }
+        }
+    }
+
+    /** Читает число, переменную или выражение в группирующих скобках. */
+    private Expression factor() {
         skipSpaces();
-
         if (take('(')) {
-            final Expression left = expression();
-            skipSpaces();
-            if (position >= text.length()) {
-                throw error("expected an operator");
-            }
-
-            char op = text.charAt(position++);
-            if (op != '+' && op != '-' && op != '*' && op != '/') {
-                throw error("unknown operator: " + op);
-            }
-
-            Expression right = expression();
+            Expression result = expression();
             if (!take(')')) {
                 throw error("expected ')'");
             }
-
-            switch (op) {
-                case '+': return new Add(left, right);
-                case '-': return new Sub(left, right);
-                case '*': return new Mul(left, right);
-                default: return new Div(left, right);
-            }
+            return result;
         }
 
         int start = position;
@@ -102,8 +108,8 @@ final class Parser {
     /**
      * Проверяет следующий символ и, если нашёл, переходит на него.
      *
-     * @param expected Оюидаемый символ.
-     * @return Нашли ли символ.
+     * @param expected ожидаемый символ
+     * @return найден ли символ
      */
     private boolean take(char expected) {
         skipSpaces();

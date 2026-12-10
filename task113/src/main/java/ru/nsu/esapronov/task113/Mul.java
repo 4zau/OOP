@@ -14,6 +14,11 @@ final class Mul extends BinaryExpression {
         super(left, right);
     }
 
+    @Override
+    protected BinaryExpression withOperands(Expression left, Expression right) {
+        return new Mul(left, right);
+    }
+
     @Override protected char operator() {
         return '*';
     }

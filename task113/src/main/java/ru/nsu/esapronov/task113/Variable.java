@@ -41,6 +41,21 @@ final class Variable extends Expression {
     }
 
     @Override
+    public Expression simplify() {
+        return new Variable(name);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Variable expression && name.equals(expression.name);
+    }
+
+    @Override
+    public int hashCode() {
+        return name.hashCode();
+    }
+
+    @Override
     public Expression derivative(String variable) {
         return new Number(name.equals(variable) ? 1 : 0);
     }

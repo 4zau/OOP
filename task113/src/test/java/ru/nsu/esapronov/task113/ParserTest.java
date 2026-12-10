@@ -37,9 +37,28 @@ class ParserTest {
     }
 
     @Test
+    void parserRespectsPrecedenceAndGrouping() {
+        assertEquals("((3+(2*x))-(8/4))", Expression.parse("3 + 2 * x - 8 / 4").toString());
+        assertEquals(21, Expression.parse("(3 + 4) * x").eval("x=3"));
+        assertEquals(5, Expression.parse("((2+3))").eval(""));
+        assertEquals(1, Expression.parse("(1)").eval(""));
+    }
+
+    @Test
+    void parserUsesLeftAssociativity() {
+        assertEquals(5, Expression.parse("10 - 3 - 2").eval(""));
+        assertEquals(2, Expression.parse("20 / 5 / 2").eval(""));
+        assertEquals(8, Expression.parse("20 / 5 * 2").eval(""));
+        assertEquals(5, Expression.parse("3--2").eval(""));
+        assertEquals(Integer.MIN_VALUE, Expression.parse("-2147483648").eval(""));
+    }
+
+    @Test
     void parserRejectsInvalidExpressions() {
-        String[] texts = {"", " ", "(1+)", "(1+2", "1+2", "(1%2)",
-            "(1 2)", "(1+2)extra", "-x", "-", "(1", "@", "(1)", "((1+2)+3))"};
+        String[] texts = {"", " ", "(1+)", "(1+2", "(1%2)",
+            "(1 2)", "(1+2)extra", "-x", "-", "(1", "@", "((1+2)+3))",
+            "1 2", "1+", "x(y)", "()", "1**2",
+            "2147483648", "-2147483649"};
         for (String text : texts) {
             assertThrows(IllegalArgumentException.class, () -> Expression.parse(text), text);
         }

@@ -24,6 +24,48 @@ abstract class BinaryExpression extends Expression {
      */
     protected abstract char operator();
 
+    /** Создаёт такую же операцию с новыми операндами. */
+    protected abstract BinaryExpression withOperands(Expression left, Expression right);
+
+    @Override
+    public final Expression simplify() {
+        Expression simpleLeft = left.simplify();
+        Expression simpleRight = right.simplify();
+        if (operator() == '*') {
+            if (simpleLeft.equals(new Number(0)) || simpleRight.equals(new Number(0))) {
+                return new Number(0);
+            }
+            if (simpleLeft.equals(new Number(1))) {
+                return simpleRight;
+            }
+            if (simpleRight.equals(new Number(1))) {
+                return simpleLeft;
+            }
+        }
+        if (operator() == '-' && simpleLeft.equals(simpleRight)) {
+            return new Number(0);
+        }
+        BinaryExpression result = withOperands(simpleLeft, simpleRight);
+        if (simpleLeft instanceof Number && simpleRight instanceof Number) {
+            return new Number(result.eval(java.util.Map.of()));
+        }
+        return result;
+    }
+
+    @Override
+    public final boolean equals(Object other) {
+        if (other == null || getClass() != other.getClass()) {
+            return false;
+        }
+        BinaryExpression expression = (BinaryExpression) other;
+        return left.equals(expression.left) && right.equals(expression.right);
+    }
+
+    @Override
+    public final int hashCode() {
+        return java.util.Objects.hash(getClass(), left, right);
+    }
+
     /**
      * Записывает бинарную операцию вместе со скобками.
      *

@@ -14,6 +14,11 @@ final class Div extends BinaryExpression {
         super(left, right);
     }
 
+    @Override
+    protected BinaryExpression withOperands(Expression left, Expression right) {
+        return new Div(left, right);
+    }
+
     @Override protected char operator() {
         return '/';
     }

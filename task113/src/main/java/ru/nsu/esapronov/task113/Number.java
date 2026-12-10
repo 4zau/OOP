@@ -16,6 +16,21 @@ final class Number extends Expression {
     }
 
     @Override
+    public Expression simplify() {
+        return new Number(value);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Number expression && value == expression.value;
+    }
+
+    @Override
+    public int hashCode() {
+        return Integer.hashCode(value);
+    }
+
+    @Override
     public Expression derivative(String variable) {
         return new Number(0);
     }
