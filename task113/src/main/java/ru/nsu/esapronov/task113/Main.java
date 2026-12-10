@@ -13,7 +13,8 @@ import java.nio.file.Path;
  */
 public class Main {
     /**
-     * Печатает выражение, его значение и производную, если переданы нужные строки.
+     * Печатает упрощённое выражение, его значение и упрощённую производную,
+     * если переданы нужные строки.
      *
      * @param args необязательное имя файла с входными данными
      * @throws IOException если не удалось прочитать входные данные
@@ -34,7 +35,7 @@ public class Main {
                 throw new IllegalArgumentException("expected an expression");
             }
             Expression expression = Expression.parse(line);
-            expression.print();
+            expression.simplify().print();
 
             String assignments = input.readLine();
             if (assignments != null && !assignments.isBlank()) {
@@ -43,7 +44,7 @@ public class Main {
 
             String variable = input.readLine();
             if (variable != null && !variable.isBlank()) {
-                expression.derivative(variable.strip()).print();
+                expression.derivative(variable.strip()).simplify().print();
             }
         }
     }
