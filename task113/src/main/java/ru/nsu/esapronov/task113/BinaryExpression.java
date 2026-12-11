@@ -28,23 +28,9 @@ abstract class BinaryExpression extends Expression {
     protected abstract BinaryExpression withOperands(Expression left, Expression right);
 
     @Override
-    public final Expression simplify() {
+    public Expression simplify() {
         Expression simpleLeft = left.simplify();
         Expression simpleRight = right.simplify();
-        if (operator() == '*') {
-            if (simpleLeft.equals(new Number(0)) || simpleRight.equals(new Number(0))) {
-                return new Number(0);
-            }
-            if (simpleLeft.equals(new Number(1))) {
-                return simpleRight;
-            }
-            if (simpleRight.equals(new Number(1))) {
-                return simpleLeft;
-            }
-        }
-        if (operator() == '-' && simpleLeft.equals(simpleRight)) {
-            return new Number(0);
-        }
         BinaryExpression result = withOperands(simpleLeft, simpleRight);
         if (simpleLeft instanceof Number && simpleRight instanceof Number) {
             return new Number(result.eval(java.util.Map.of()));

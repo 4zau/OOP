@@ -23,6 +23,24 @@ final class Mul extends BinaryExpression {
         return '*';
     }
 
+    @Override
+    public Expression simplify() {
+        Expression simplified = super.simplify();
+        if (!(simplified instanceof Mul product)) {
+            return simplified;
+        }
+        if (product.left.equals(new Number(0)) || product.right.equals(new Number(0))) {
+            return new Number(0);
+        }
+        if (product.left.equals(new Number(1))) {
+            return product.right;
+        }
+        if (product.right.equals(new Number(1))) {
+            return product.left;
+        }
+        return product;
+    }
+
     /** Строит производную по правилу произведения: u' * v + u * v'. */
     @Override public Expression derivative(String variable) {
         return new Add(new Mul(left.derivative(variable), right),
