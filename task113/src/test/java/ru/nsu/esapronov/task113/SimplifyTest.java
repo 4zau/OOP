@@ -45,7 +45,7 @@ class SimplifyTest {
     }
 
     @Test
-    void createsANewTreeAndPreservesOriginal() {
+    void createsaNewTreeAndPreservesOriginal() {
         Expression original = Expression.parse("(x*1)+(2*3)");
         Expression simplified = original.simplify();
         assertNotSame(original, simplified);
